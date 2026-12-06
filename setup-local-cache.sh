@@ -4,15 +4,15 @@
 # tree at machine-local storage.
 #
 # WHY THIS EXISTS
-#   This project lives inside OneDrive, which has no ignore/exclusion mechanism
-#   on macOS. Quarto's .quarto/ cache is large and churny: it accumulates one
+#   This project lives inside NAS sync. I don't want to sync .git or .quarto.
+#   Quarto's .quarto/ cache is large and churny: it accumulates one
 #   quarto-session-temp* directory per render, and abandoned ones pile up (we
-#   once found 1,570 of them). Worse, an unmaterialised OneDrive placeholder
+#   once found 1,570 of them). Worse, an unmaterialised NAS sync placeholder
 #   directory makes readdir() block forever, and because quarto walks the whole
 #   project tree *before* printing anything, `quarto render` then hangs with no
 #   output and no error at all.
 #
-#   Fix: keep .quarto out of OneDrive. It is pure regenerable cache, so it does
+#   Fix: keep .quarto out of NAS sync. It is pure regenerable cache, so it does
 #   not need syncing. Only the symlink syncs; the cache behind it stays local.
 #
 # WHY A LIST OF ROOTS
@@ -30,7 +30,7 @@
 # WHEN TO RUN
 #   Once on each machine, BEFORE the first `quarto render` on that machine.
 #   Ordering matters: if quarto runs first it creates a real .quarto directory
-#   inside OneDrive, which then syncs to the other machine and collides with the
+#   inside NAS sync, which then syncs to the other machine and collides with the
 #   symlink there. (If that has already happened, this script migrates the
 #   directory out rather than discarding it.)
 #
@@ -53,7 +53,7 @@
 set -euo pipefail
 
 # Locate course_web as this script's own directory, so nothing depends on where
-# OneDrive happens to mount the project.
+# NAS sync happens to mount the project.
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Every quarto project root in this tree, relative to course_web.
@@ -108,13 +108,13 @@ link_root() {
     fi
 
     if [ -d "$link" ] && [ ! -L "$link" ]; then
-        # A real cache directory inside OneDrive. Prefer moving it to the
+        # A real cache directory inside NAS sync. Prefer moving it to the
         # local target over discarding it — it may hold expensive freeze
         # results, and a move costs nothing.
         if [ ! -e "$cache_dir" ]; then
             mkdir -p "$(dirname "$cache_dir")"
             mv "$link" "$cache_dir"
-            echo "move: $rel/.quarto was a real directory in OneDrive -> $cache_dir"
+            echo "move: $rel/.quarto was a real directory in NAS sync -> $cache_dir"
         else
             rm -rf "$link"
             echo "drop: $rel/.quarto discarded ($cache_dir already exists; cache is regenerable)"
