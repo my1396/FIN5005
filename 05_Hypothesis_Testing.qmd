@@ -271,7 +271,7 @@ $$
 
 which corresponds to roughly 2.9 to 8.6 points per [\$1,000]{.mathjax_ignore}. 
 
-Interpretation: We are 95% confident that the true effect of expenditure on test scores is between 2.9 and 8.6 points per [\$1,000]{.mathjax_ignore} increase in expenditure.
+**Interpretation:** We are 95% confident that the true effect of expenditure on test scores is between 2.9 and 8.6 points per [\$1,000]{.mathjax_ignore} increase in expenditure.
 If we repeated the sampling many times and built a 95% confidence interval from each sample, about 95% of those intervals would contain the true value of $\beta$.
 
 Since the confidence interval does NOT include zero, we conclude that expenditure has a statistically significant effect on test scores at the 5% significance level.
@@ -279,5 +279,5 @@ However, the effect is modest in size, and the low $R^2$ indicates that many oth
 
 ‼️ What to avoid:
 
-❌ There is a 95% probability that the true value of $\beta$ is in the interval. → $\beta$ is a fixed value. It is either in the interval or not. The probability is 0 or 1.
+❌ ~~There is a 95% probability that the true value of $\beta$ is in the interval.~~ → $\beta$ is a fixed value. It is either in the interval or not. The probability is 0 or 1.
 
