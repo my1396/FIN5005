@@ -124,9 +124,11 @@ If you want to learn in-depth, you can refer to the following textbooks and reso
   - You need to download the Lockdown Browser.
   - Perform a demo test to get familiar with WISEflow.
 
-- In courses with multiple forms of assessment, all the components must be assessed as passed or approved before a final grade is awarded in the course.
-  
-  That means, if you have A on the home assignment and F on the school exam, you will get F for the course. 
+::: {.callout-important}
+**All the components** MUST be assessed as <span class="env-green">**passed**</span> or approved before a final grade is awarded in the course.
+
+That means, if you have A on the home assignment and F on the school exam, you will get F for the course. 
+:::
 
 ## Study Objectives
 
