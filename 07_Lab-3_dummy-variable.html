@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>13&nbsp; Lab 3: Regression with Dummy Variables – FIN5005 Fall 2026</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./08_Interactions.html" rel="next">
+<link href="./06_Multiple_Linear_Regression.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-b85bc7c33db8c58e0ec93c3465666fed.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-b6136f325561682a3a9ed15d5eaa0d24.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-fdaa9ff761bf3e725ce7ff9f86aec7ab.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-b6136f325561682a3a9ed15d5eaa0d24.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+<!-- This is what works with Quarto and MathJax 3+ -->
+<script>
+  MathJax = {
+    loader: { 
+      load: ['[tex]/colorV2'] 
+    },
+    tex: {
+      packages: { '[+]': ['color'] }, // load the colorV2 package
+      inlineMath: [   // start/end delimiter pairs for in-line math
+        ['$', '$'],
+        ['\\(', '\\)']
+      ],
+      displayMath: [  // start/end delimiter pairs for display math
+        ['$$', '$$'],
+        ['\\[', '\\]']
+      ],
+      processEscapes: true, // use \$ to produce a literal dollar sign
+      tags: 'ams',  // should be 'ams', 'none', or 'all'
+      macros: {  //define TeX macros
+        bold: ["{\\boldsymbol #1}", 1],  // use \bold as a shorthand
+        indep: "{\\perp \\!\\!\\! \\perp}",
+        vect: ["\\mathbf{#1}", 1],
+        mat: ["\\mathbf{#1}", 1],
+
+        bA: "\\boldsymbol{A}",
+        bB: "\\boldsymbol{B}",
+        bC: "\\boldsymbol{C}",
+        bD: "\\boldsymbol{D}",
+        bE: "\\boldsymbol{E}",
+        bF: "\\boldsymbol{F}",
+        bG: "\\boldsymbol{G}",
+        bH: "\\boldsymbol{H}",
+        bI: "\\boldsymbol{I}",
+        bJ: "\\boldsymbol{J}",
+        bK: "\\boldsymbol{K}",
+        bL: "\\boldsymbol{L}",
+        bM: "\\boldsymbol{M}",
+        bN: "\\boldsymbol{N}",
+        bP: "\\boldsymbol{P}",
+        bQ: "\\boldsymbol{Q}",
+        bR: "\\boldsymbol{R}",
+        bS: "\\boldsymbol{S}",
+        bT: "\\boldsymbol{T}",
+        bU: "\\boldsymbol{U}",
+        bV: "\\boldsymbol{V}",
+        bW: "\\boldsymbol{W}",
+        bX: "\\boldsymbol{X}",
+        bY: "\\boldsymbol{Y}",
+        bZ: "\\boldsymbol{Z}",
+        ba: "\\boldsymbol{a}",
+        bb: "\\boldsymbol{b}",
+        bc: "\\boldsymbol{c}",
+        bd: "\\boldsymbol{d}",
+        be: "\\boldsymbol{e}",
+        bg: "\\boldsymbol{g}",
+        bh: "\\boldsymbol{h}",
+        bi: "\\boldsymbol{i}",
+        bm: "\\boldsymbol{m}",
+        bp: "\\boldsymbol{p}",
+        bq: "\\boldsymbol{q}",
+        br: "\\boldsymbol{r}",
+        bs: "\\boldsymbol{s}",
+        bt: "\\boldsymbol{t}",
+        bu: "\\boldsymbol{u}",
+        bv: "\\boldsymbol{v}",
+        bw: "\\boldsymbol{w}",
+        bx: "\\boldsymbol{x}",
+        by: "\\boldsymbol{y}",
+        bz: "\\boldsymbol{z}",
+
+        Acal: "\\mathcal{A}",
+        Bcal: "\\mathcal{B}",
+        Ccal: "\\mathcal{C}",
+        Dcal: "\\mathcal{D}",
+        Ecal: "\\mathcal{E}",
+        Fcal: "\\mathcal{F}",
+        Gcal: "\\mathcal{G}",
+        Hcal: "\\mathcal{H}",
+        Ical: "\\mathcal{I}",
+        Jcal: "\\mathcal{J}",
+        Kcal: "\\mathcal{K}",
+        Lcal: "\\mathcal{L}",
+        Mcal: "\\mathcal{M}",
+        Ncal: "\\mathcal{N}",
+        Ocal: "\\mathcal{O}",
+        Pcal: "\\mathcal{P}",
+        Qcal: "\\mathcal{Q}",
+        Rcal: "\\mathcal{R}",
+        Scal: "\\mathcal{S}",
+        Tcal: "\\mathcal{T}",
+        Ucal: "\\mathcal{U}",
+        Vcal: "\\mathcal{V}",
+        Wcal: "\\mathcal{W}",
+        Xcal: "\\mathcal{X}",
+        Ycal: "\\mathcal{Y}",
+        Zcal: "\\mathcal{Z}",
+
+        A: "\\mathbb{A}",
+        B: "\\mathbb{B}",
+        C: "\\mathbb{C}",
+        D: "\\mathbb{D}",
+        E: "\\mathbb{E}",
+        F: "\\mathbb{F}",
+        G: "\\mathbb{G}",
+        H: "\\mathbb{H}",
+        I: "\\mathbb{I}",
+        J: "\\mathbb{J}",
+        K: "\\mathbb{K}",
+        L: "\\mathbb{L}",
+        M: "\\mathbb{M}",
+        N: "\\mathbb{N}",
+        O: "\\mathbb{O}",
+        P: "\\mathbb{P}",
+        Q: "\\mathbb{Q}",
+        R: "\\mathbb{R}",
+        S: "\\mathbb{S}",
+        T: "\\mathbb{T}",
+        U: "\\mathbb{U}",
+        V: "\\mathbb{V}",
+        W: "\\mathbb{W}",
+        X: "\\mathbb{X}",
+        Y: "\\mathbb{Y}",
+        Z: "\\mathbb{Z}",
+
+        bAlpha: "\\boldsymbol{\\Alpha}",
+        bBeta: "\\boldsymbol{\\beta}",
+        bDelta: "\\boldsymbol{\\delta}",
+        bEta: "\\boldsymbol{\\eta}",
+        bGamma: "\\boldsymbol{\\Gamma}",
+        bLambda: "\\boldsymbol{\\Lambda}",
+        bOmega: "\\boldsymbol{\\Omega}",
+        bPhi: "\\boldsymbol{\\Phi}",
+        bPi: "\\boldsymbol{\\Pi}",
+        bPsi: "\\boldsymbol{\\Psi}",
+        bSigma: "\\boldsymbol{\\Sigma}",
+        bTau: "\\boldsymbol{\\tau}",
+        bXi: "\\boldsymbol{\\Xi}",
+        bLambda: "\\boldsymbol{\\Lambda}",
+
+        balpha: "\\boldsymbol{\\alpha}",
+        bbeta: "\\boldsymbol{\\beta}",
+        bepsilon: "\\boldsymbol{\\epsilon}",
+        bvarepsilon: "\\boldsymbol{\\varepsilon}",
+        bdelta: "\\boldsymbol{\\delta}",
+        blambda: "\\boldsymbol{\\lambda}",
+        bmu: "\\boldsymbol{\\mu}",
+        bphi: "\\boldsymbol{\\phi}",
+        bpi: "\\boldsymbol{\\pi}",
+        bpsi: "\\boldsymbol{\\psi}",
+        brho: "\\boldsymbol{\\rho}",
+        bsigma: "\\boldsymbol{\\sigma}",
+        btau: "\\boldsymbol{\\tau}",
+        bxi: "\\boldsymbol{\\xi}",
+        bEta: "\\boldsymbol{\\eta}",
+        bPhi: "\\boldsymbol{\\Phi}",
+        bPi: "\\boldsymbol{\\Pi}",
+        bPsi: "\\boldsymbol{\\Psi}",
+        bXi: "\\boldsymbol{\\Xi}",
+        blambda: "\\boldsymbol{\\lambda}",
+        bmu: "\\boldsymbol{\\mu}",
+        bphi: "\\boldsymbol{\\phi}",
+        bpi: "\\boldsymbol{\\pi}",
+        bpsi: "\\boldsymbol{\\psi}",
+        brho: "\\boldsymbol{\\rho}",
+        bsigma: "\\boldsymbol{\\sigma}",
+
+        curl: ["\\left\\lbrace#1\\right\\rbrace", 1],
+        floor: ["\\left\\lfloor#1\\right\\rfloor", 1],
+        ceil: ["\\left\\lceil#1\\right\\rceil", 1],
+        abs: ["\\left\\lvert#1\\right\\rvert", 1],
+        norm: ["\\left\\lVert#1\\right\\rVert", 1],
+
+        independent: "\\mathrel{\\perp\\!\\!\\perp}",
+
+        var: "\\mathrm{Var}",
+        cov: "\\mathrm{Cov}",
+        cor: "\\mathrm{Corr}",
+        diag: "\\mathrm{diag}",
+        rank: "\\mathrm{rank}",
+        vecc: "\\mathrm{vec}",
+        
+        // define colors
+        red: ["{\\color[RGB]{246, 87, 55}{#1}}", 1],
+        green: ["{\\color[RGB]{0, 204, 102}{#1}}", 1], // #00CC66
+      }
+    }
+  };
+</script>
+<!-- ===================== Icon Library ====================== -->
+<!-- load Font Awesome 6 icon library -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css">
+<!-- Load MS codicon library -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@vscode/codicons@latest/dist/codicon.css">
+
+<!-- ============== js for show/hide solutions ================ -->
+<script language="JavaScript" src="themes/my_jxscript.js"></script>
+
+
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01_introduction.html">Basics</a></li><li class="breadcrumb-item"><a href="./07_Lab-3_dummy-variable.html"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Lab 3: Regression with Dummy Variables</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">FIN5005 Fall 2026</a> 
+        <div class="sidebar-tools-main">
+    <a href="./FIN5005-Fall-2026.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Introduction</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Course Overview</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00_environment_setup.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Environment Setup</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00_Lab-0_Intro_to_R.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Lab 0: Introduction to R</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00_import-local-data-to-R.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Import Data from Local Files</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Basics</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Probability and Data in Business Analytics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_Lab-1_Descriptive-Statistics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Lab 1: Probability &amp; Descriptive Statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_Data_Visualization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Data Visualization</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_Lab-2_Data_Visualization_Asset_Returns.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Lab 2: Data Visualization — Asset Returns</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_Linear_Regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Simple Linear Regression</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_Theoretical_Framework_LR.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Theoretical Framework of Linear Regression</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_Hypothesis_Testing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Hypothesis Testing and Confidence Intervals</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_Multiple_Linear_Regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Multiple Linear Regression</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_Lab-3_dummy-variable.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Lab 3: Regression with Dummy Variables</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Advanced</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_Interactions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Interactions of Binary Variables</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_Logistic_Regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Regression with a Binary Dependent Variable</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendix</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A1_Formula_Sheet.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Formula Sheet</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#instructions" id="toc-instructions" class="nav-link active" data-scroll-target="#instructions"><span class="header-section-number">13.1</span> Instructions</a></li>
+  <li><a href="#load-data-into-working-directory" id="toc-load-data-into-working-directory" class="nav-link" data-scroll-target="#load-data-into-working-directory"><span class="header-section-number">13.2</span> Load data into working directory</a></li>
+  <li><a href="#regression-when-x-is-a-binary-variable" id="toc-regression-when-x-is-a-binary-variable" class="nav-link" data-scroll-target="#regression-when-x-is-a-binary-variable"><span class="header-section-number">13.3</span> Regression When <span class="math inline">\(X\)</span> is a Binary Variable</a>
+  <ul>
+  <li><a href="#data-visualization" id="toc-data-visualization" class="nav-link" data-scroll-target="#data-visualization"><span class="header-section-number">13.3.1</span> Data Visualization</a></li>
+  <li><a href="#regression-with-a-binary-variable" id="toc-regression-with-a-binary-variable" class="nav-link" data-scroll-target="#regression-with-a-binary-variable"><span class="header-section-number">13.3.2</span> Regression with a Binary Variable</a></li>
+  </ul></li>
+  <li><a href="#mlr-with-a-binary-variable" id="toc-mlr-with-a-binary-variable" class="nav-link" data-scroll-target="#mlr-with-a-binary-variable"><span class="header-section-number">13.4</span> MLR with a Binary Variable</a></li>
+  <li><a href="#anova-test" id="toc-anova-test" class="nav-link" data-scroll-target="#anova-test"><span class="header-section-number">13.5</span> ANOVA test</a>
+  <ul>
+  <li><a href="#one-way-anova-test" id="toc-one-way-anova-test" class="nav-link" data-scroll-target="#one-way-anova-test"><span class="header-section-number">13.5.1</span> One-way ANOVA test</a></li>
+  <li><a href="#two-way-anova-test" id="toc-two-way-anova-test" class="nav-link" data-scroll-target="#two-way-anova-test"><span class="header-section-number">13.5.2</span> Two-way ANOVA test</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01_introduction.html">Basics</a></li><li class="breadcrumb-item"><a href="./07_Lab-3_dummy-variable.html"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Lab 3: Regression with Dummy Variables</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Lab 3: Regression with Dummy Variables</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>In this lab, we will run regressions with dummy variables (also known as binary variables or indicator variables).</p>
+<p><img src="filters/emoji/1f3af.png" style="height:1em"> In this script, you will learn how to:</p>
+<ul>
+<li>Load data from a local CSV file</li>
+<li>Create dummy variables from a numeric variable</li>
+<li>Run a regression with dummy variables</li>
+<li>Interpret the regression results</li>
+<li>Conduct an ANOVA test
+<ul>
+<li>to compare means across groups</li>
+<li>to compare models</li>
+</ul></li>
+</ul>
+<section id="instructions" class="level2" data-number="13.1">
+<h2 data-number="13.1" class="anchored" data-anchor-id="instructions"><span class="header-section-number">13.1</span> Instructions</h2>
+<p>Copy and paste <strong>ALL code</strong> in this page into a new R script file in RStudio. Save the file as <code>lab3_binary_variables.R</code> (we call it a script or a source file). Then, run the code step by step, answering the questions.</p>
+<p>Alternatively, use <a href="https://colab.research.google.com/drive/1EcWkJfhHJOhDEHXaZgu3_f66pnlEum5R?usp=share_link">Google Colab</a>.</p>
+<div id="8cf1cd7a" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;vscode&quot;,&quot;value&quot;:{&quot;languageId&quot;:&quot;r&quot;}}" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># load packages and dataset</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>pkgs <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"tidyverse"</span>, <span class="st">"cowplot"</span>, <span class="st">"moments"</span>, <span class="st">"data.table"</span>, <span class="st">"stargazer"</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>missing <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(pkgs, <span class="fu">rownames</span>(<span class="fu">installed.packages</span>()))</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">length</span>(missing) <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="fu">install.packages</span>(missing)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">lapply</span>(pkgs, <span class="cf">function</span>(pkg) <span class="fu">suppressPackageStartupMessages</span>(<span class="fu">library</span>(pkg, <span class="at">character.only =</span> <span class="cn">TRUE</span>))))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="load-data-into-working-directory" class="level2" data-number="13.2">
+<h2 data-number="13.2" class="anchored" data-anchor-id="load-data-into-working-directory"><span class="header-section-number">13.2</span> Load data into working directory</h2>
+<p>We continue to use the same dataset California school dataset (CASchools). Refer to <a href="./02_Data_Visualization.html#dataset-overview">Data Visualization: Dataset Overview</a> for detailed description of the dataset.</p>
+<p>Previously, we loaded the data directly from an online data repository. Now, we will load the data from a local CSV file.</p>
+<p>Download the <code>CASchools_test_score.csv</code> file from <a href="https://raw.githubusercontent.com/my1396/FIN5005/refs/heads/main/data/CASchools_test_score.csv">HERE</a> and placed it in the same folder as where you put <code>lab3_binary_variables.R</code>. This is to make sure that the script can find the data file.</p>
+<ul>
+<li>Depending on your computer setting, you may or may not see the file extension <code>.csv</code>.</li>
+<li>You can rename the data file, note that the data file name needs to match the <code>f_name</code> used in the code below.</li>
+</ul>
+<p>Troubleshooting: If you get an error message like</p>
+<blockquote class="blockquote">
+<p>Error: ‘CASchools_test_score.csv’ does not exist in current working directory (‘path-to-file’).</p>
+</blockquote>
+<p>It means that your working directory is not set to the folder where you put the data file. You need to set your working directory to that folder. You can do this in RStudio by clicking on <code>Session</code> -&gt; <code>Set Working Directory</code> -&gt; <code>Set to Source File Location</code>. Then, run the code again.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/change-working-directory-r.png" class="img-fluid figure-img" style="width:80.0%"></p>
+<figcaption>change-working-directory-r</figcaption>
+</figure>
+</div>
+<div id="1a1b745b" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;vscode&quot;,&quot;value&quot;:{&quot;languageId&quot;:&quot;r&quot;}}">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># load dataset</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>f_name <span class="ot">&lt;-</span> <span class="st">"CASchools_test_score.csv"</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>cas <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(f_name)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># data preview, first and last 5 rows</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>cas <span class="sc">%&gt;%</span> <span class="fu">as.data.table</span>() <span class="sc">%&gt;%</span> <span class="fu">print</span>(<span class="at">topn =</span> <span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="5b3bb6de" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;vscode&quot;,&quot;value&quot;:{&quot;languageId&quot;:&quot;r&quot;}}">
+<div class="cell-output cell-output-stdout">
+<pre><code>     district                          school      county grades students
+        &lt;num&gt;                          &lt;char&gt;      &lt;char&gt; &lt;char&gt;    &lt;num&gt;
+  1:    75119              Sunol Glen Unified     Alameda  KK-08      195
+  2:    61499            Manzanita Elementary       Butte  KK-08      240
+  3:    61549     Thermalito Union Elementary       Butte  KK-08     1550
+  4:    61457 Golden Feather Union Elementary       Butte  KK-08      243
+  5:    61523        Palermo Union Elementary       Butte  KK-08     1335
+ ---                                                                     
+416:    68957          Las Lomitas Elementary   San Mateo  KK-08      984
+417:    69518            Los Altos Elementary Santa Clara  KK-08     3724
+418:    72611          Somis Union Elementary     Ventura  KK-08      441
+419:    72744               Plumas Elementary        Yuba  KK-08      101
+420:    72751            Wheatland Elementary        Yuba  KK-08     1778
+     teachers calworks   lunch computer expenditure    income   english  read
+        &lt;num&gt;    &lt;num&gt;   &lt;num&gt;    &lt;num&gt;       &lt;num&gt;     &lt;num&gt;     &lt;num&gt; &lt;num&gt;
+  1:    10.90   0.5102  2.0408       67    6384.911 22.690001  0.000000 691.6
+  2:    11.15  15.4167 47.9167      101    5099.381  9.824000  4.583333 660.5
+  3:    82.90  55.0323 76.3226      169    5501.955  8.978000 30.000002 636.3
+  4:    14.00  36.4754 77.0492       85    7101.831  8.978000  0.000000 651.9
+  5:    71.50  33.1086 78.4270      171    5235.988  9.080333 13.857677 641.8
+ ---                                                                         
+416:    59.73   0.1016  3.5569      195    7290.339 28.716999  5.995935 700.9
+417:   208.48   1.0741  1.5038      721    5741.463 41.734108  4.726101 704.0
+418:    20.15   3.5635 37.1938       45    4402.832 23.733000 24.263039 648.3
+419:     5.00  11.8812 59.4059       14    4776.336  9.952000  2.970297 667.9
+420:    93.40   6.9235 47.5712      313    5993.393 12.502000  5.005624 660.5
+      math
+     &lt;num&gt;
+  1: 690.0
+  2: 661.9
+  3: 650.9
+  4: 643.5
+  5: 639.9
+ ---      
+416: 707.7
+417: 709.5
+418: 641.7
+419: 676.5
+420: 651.0</code></pre>
+</div>
+</div>
+<p>Prepare dataset for analysis.</p>
+<p>As done previously, we create the following variables:</p>
+<ul>
+<li><code>TestScore</code>: average test score of students in a school (average of math and reading scores)</li>
+<li><code>str</code>: student-teacher ratio</li>
+<li><code>computer</code>: number of computers per student</li>
+</ul>
+<div id="d43744db" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;vscode&quot;,&quot;value&quot;:{&quot;languageId&quot;:&quot;r&quot;}}" data-execution_count="20">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>cas <span class="ot">&lt;-</span> cas <span class="sc">%&gt;%</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>        <span class="at">TestScore =</span> (read <span class="sc">+</span> math) <span class="sc">/</span> <span class="dv">2</span>,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>        <span class="at">STR =</span> students <span class="sc">/</span> teachers,</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>        <span class="at">computer =</span> computer <span class="sc">/</span> students</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="regression-when-x-is-a-binary-variable" class="level2" data-number="13.3">
+<h2 data-number="13.3" class="anchored" data-anchor-id="regression-when-x-is-a-binary-variable"><span class="header-section-number">13.3</span> Regression When <span class="math inline">\(X\)</span> is a Binary Variable</h2>
+<p>Instead of using a continuous regressor <span class="math inline">\(X\)</span> , we might be interested in running the regression</p>
+<p><span id="eq-binary-regression"><span class="math display">\[
+Y_i = \beta_0 + \beta_1 D_i + u_i,
+\tag{13.1}\]</span></span></p>
+<p>where <span class="math inline">\(D_i\)</span> is a binary variable, a so-called dummy variable. For example, we may defined <span class="math inline">\(D_i\)</span> as follows:</p>
+<p><span id="eq-dummy-variable"><span class="math display">\[
+D_i =
+\begin{cases}
+    1 &amp; \text{if $STR$ in $i^{th}$ school district &lt; 20} \\
+    0 &amp; \text{if $STR$ in $i^{th}$ school district $\geq$ 20}.
+\end{cases}
+\tag{13.2}\]</span></span></p>
+<p>In other words, <span class="math inline">\(D_i\)</span> is a proxy of <span class="env-green"><strong>small class size</strong></span>. <span class="math inline">\(D_i = 1\)</span> indicates the school district has a small class size, while <span class="math inline">\(D_i = 0\)</span> indicates the school district has a large class size.</p>
+<p>The regression model now is</p>
+<p><span class="math display">\[
+TestScore_i = \beta_0 + \beta_1 D_i + u_i.
+\]</span></p>
+<section id="data-visualization" class="level3" data-number="13.3.1">
+<h3 data-number="13.3.1" class="anchored" data-anchor-id="data-visualization"><span class="header-section-number">13.3.1</span> Data Visualization</h3>
+<div id="a31c1e34" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;vscode&quot;,&quot;value&quot;:{&quot;languageId&quot;:&quot;r&quot;}}" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Create the dummy variable as defined above</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># D=1 (low STR); D=0 (high STR)</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>cas<span class="sc">$</span>D <span class="ot">&lt;-</span> cas<span class="sc">$</span>STR <span class="sc">&lt;</span> <span class="dv">20</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="0358ad10" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;vscode&quot;,&quot;value&quot;:{&quot;languageId&quot;:&quot;r&quot;}}" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Compute group means</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>means <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(TestScore <span class="sc">~</span> D, <span class="at">data =</span> cas, mean)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>means</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<table class="dataframe caption-top table table-sm table-striped small">
+<caption>A data.frame: 2 × 2</caption>
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th" scope="col">D</th>
+<th data-quarto-table-cell-role="th" scope="col">TestScore</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th" scope="col">&lt;lgl&gt;</th>
+<th data-quarto-table-cell-role="th" scope="col">&lt;dbl&gt;</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>FALSE</td>
+<td>650.0768</td>
+</tr>
+<tr class="even">
+<td>TRUE</td>
+<td>657.2462</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The average test score in a school district with small class size is 657.25, and it is 7.17 points higher than that of a school district with large class size. In other words, smaller class size is associated with higher test scores.</p>
+<p>Now let’s visualize the distribution of test scores for school districts with small and large class sizes. We can use a box plot to compare the two groups.</p>
+<div id="3cffdd3c" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;vscode&quot;,&quot;value&quot;:{&quot;languageId&quot;:&quot;r&quot;}}">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(cas, <span class="fu">aes</span>(<span class="at">x =</span> <span class="fu">factor</span>(D), <span class="at">y =</span> TestScore)) <span class="sc">+</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="co"># scatter points, spreads the points horizontally so they don't overlap</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_jitter</span>(<span class="at">width =</span> <span class="fl">0.1</span>, <span class="at">height =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">0.5</span>, <span class="at">color =</span> <span class="st">"steelblue"</span>) <span class="sc">+</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>        <span class="at">data =</span> means, <span class="fu">aes</span>(<span class="at">x =</span> <span class="fu">factor</span>(D), <span class="at">y =</span> TestScore),</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>        <span class="at">color =</span> <span class="st">"red"</span>, <span class="at">size =</span> <span class="dv">2</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span> <span class="co"># group means</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>        <span class="at">x =</span> <span class="fu">expression</span>(D[i]),</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>        <span class="at">y =</span> <span class="st">"Test Score"</span>,</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="52bf9270" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;vscode&quot;,&quot;value&quot;:{&quot;languageId&quot;:&quot;r&quot;}}">
+<div class="cell-output cell-output-display">
+<div style="text-align: center;"><img src="images/dummy_plot.png" style="width: 70%; height: auto;"></div>
+</div>
+</div>
+<p>The box plot shows that small size class has higher average test score.</p>
+<p>Now let’s run a simple linear regression model to estimate the effect of small class size on test scores.</p>
+</section>
+<section id="regression-with-a-binary-variable" class="level3" data-number="13.3.2">
+<h3 data-number="13.3.2" class="anchored" data-anchor-id="regression-with-a-binary-variable"><span class="header-section-number">13.3.2</span> Regression with a Binary Variable</h3>
+<p>With <span class="math inline">\(D\)</span> as the regressor, it is not useful to think of <span class="math inline">\(\beta_1\)</span> as a slope parameter since since <span class="math inline">\(D_i \in \{0,1\},\)</span> i.e., we only observe two discrete values instead of a continuum of regressor values. There is no continuous line depicting the conditional expectation function <span class="math inline">\(E(TestScore_i | D_i)\)</span> since this function is solely defined for <span class="math inline">\(x\)</span>-positions <span class="math inline">\(D_i = 0\)</span> and <span class="math inline">\(D_i = 1\)</span>.</p>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><img src="images/solution.png" alt="" style="display: inline; height: 2em; vertical-align: bottom;"> Therefore, <span class="env-green"><strong>the interpretation</strong></span> of the coefficients in this regression model is as follows:</p>
+<ul>
+<li><span class="math inline">\(E(Y_i | D_i = 0) = \beta_0\)</span>, so <span class="math inline">\(\beta_0\)</span> is the expected test score in districts with <strong>large</strong> class sizes, i.e., <span class="math inline">\(D_i = 0.\)</span></li>
+<li><span class="math inline">\(E(Y_i | D_i = 1) = \beta_0 + \beta_1\)</span>, which is the expected test score in districts with <strong>small</strong> class sizes, i.e., <span class="math inline">\(D_i = 1.\)</span></li>
+<li><span class="math inline">\(\beta_1 = E(Y_i | D_i = 1) - E(Y_i | D_i = 0),\)</span> thus <span class="math inline">\(\beta_1\)</span> is the <strong>difference</strong> in expected test scores <strong>between</strong> districts with <strong>small and large</strong> class size.</li>
+</ul>
+</div>
+</div>
+</div>
+<p>We now estimate the dummy regression model as defined by Equations (<a href="#eq-binary-regression" class="quarto-xref"><span>13.1</span></a>) and (<a href="#eq-dummy-variable" class="quarto-xref"><span>13.2</span></a>).</p>
+<div id="d4b324d5" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;vscode&quot;,&quot;value&quot;:{&quot;languageId&quot;:&quot;r&quot;}}" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>dummy_model_slr <span class="ot">&lt;-</span> <span class="fu">lm</span>(TestScore <span class="sc">~</span> D, <span class="at">data =</span> cas)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">stargazer</span>(dummy_model_slr, <span class="at">type =</span> <span class="st">"text"</span>, <span class="at">title =</span> <span class="st">"Dummy Variable Regression Results"</span>, <span class="at">digits =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Dummy Variable Regression Results
+===============================================
+                        Dependent variable:    
+                    ---------------------------
+                             TestScore         
+-----------------------------------------------
+D                            7.169***          
+                              (1.847)          
+                                               
+Constant                    650.077***         
+                              (1.393)          
+                                               
+-----------------------------------------------
+Observations                    420            
+R2                             0.035           
+Adjusted R2                    0.032           
+Residual Std. Error      18.741 (df = 418)     
+F Statistic           15.073*** (df = 1; 418)  
+===============================================
+Note:               *p&lt;0.1; **p&lt;0.05; ***p&lt;0.01</code></pre>
+</div>
+</div>
+<p><img src="filters/emoji/1f4a1.png" style="height:1em"> Q: <strong>Based on the regression output, answer the following questions:</strong></p>
+<ul>
+<li>What is the average test score in school districts with <span class="math inline">\(STR \geq 20\)</span>?</li>
+<li>What is the average test score in school districts with <span class="math inline">\(STR &lt; 20\)</span>?</li>
+<li>What is the difference in average test score between school districts with <span class="math inline">\(STR &lt; 20\)</span> and those with <span class="math inline">\(STR \geq 20\)</span>?</li>
+<li>Is the difference statistically significant at the 5% significance level?</li>
+</ul>
+</section>
+</section>
+<section id="mlr-with-a-binary-variable" class="level2" data-number="13.4">
+<h2 data-number="13.4" class="anchored" data-anchor-id="mlr-with-a-binary-variable"><span class="header-section-number">13.4</span> MLR with a Binary Variable</h2>
+<p>From the simple linear regression model above, we find that small class size is associated with higher average test scores. However, students from districts with small classes may have other advantages that help them perform well on standardized tests. For example, teach quality, computer usage, and student characteristics, such as family background.</p>
+<p>If a student is a English learner with an immigrant background, then it is reasonable to expect that the student may have lower English test scores than a student who is a native English speaker. In addition, students from low-income families may have less access to educational resources, such as after school tutoring, which may also affect their test scores.</p>
+<p>Omitting these variables from the regression model may lead to omitted variable bias. To address this issue, we can include these variables in the regression model as additional regressors.</p>
+<div id="d11f30c8" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;vscode&quot;,&quot;value&quot;:{&quot;languageId&quot;:&quot;r&quot;}}" data-execution_count="21">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>dummy_model_mlr <span class="ot">&lt;-</span> <span class="fu">lm</span>(TestScore <span class="sc">~</span> computer <span class="sc">+</span> english <span class="sc">+</span> lunch <span class="sc">+</span> D, <span class="at">data =</span> cas)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">stargazer</span>(dummy_model_slr, dummy_model_mlr,</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">"text"</span>,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Regression Results"</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">column.labels =</span> <span class="fu">c</span>(<span class="st">"SLR"</span>, <span class="st">"MLR"</span>),</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">digits =</span> <span class="dv">3</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Regression Results
+====================================================================
+                                  Dependent variable:               
+                    ------------------------------------------------
+                                       TestScore                    
+                              SLR                     MLR           
+                              (1)                     (2)           
+--------------------------------------------------------------------
+computer                                           22.005***        
+                                                    (7.149)         
+                                                                    
+english                                            -0.111***        
+                                                    (0.033)         
+                                                                    
+lunch                                              -0.546***        
+                                                    (0.022)         
+                                                                    
+D                          7.169***                 2.158**         
+                            (1.847)                 (0.924)         
+                                                                    
+Constant                  650.077***               676.087***       
+                            (1.393)                 (1.464)         
+                                                                    
+--------------------------------------------------------------------
+Observations                  420                     420           
+R2                           0.035                   0.774          
+Adjusted R2                  0.032                   0.772          
+Residual Std. Error    18.741 (df = 418)        9.092 (df = 415)    
+F Statistic         15.073*** (df = 1; 418) 356.292*** (df = 4; 415)
+====================================================================
+Note:                                    *p&lt;0.1; **p&lt;0.05; ***p&lt;0.01</code></pre>
+</div>
+</div>
+<p><img src="filters/emoji/1f4a1.png" style="height:1em"> Q: <strong>Comparing the regression results of the simple regression with a binary variable and the multiple regression with additional control variables, answer the following questions:</strong></p>
+<ul>
+<li>How does the coefficient of the binary variable change when we add more control variables?</li>
+<li>Why does the estimated effect of small classes shrink when other control variables are included?</li>
+<li>Does the smaller coefficient in the multiple linear regression model mean small classes are unimportant, or does it mean we now have a less biased estimate of their effect? Explain.</li>
+</ul>
+<p>The coefficient of small classes reduced substantially, from 7.169 to 2.158. This indicates that the simple linear regression model overestimated the effect of small classes on test scores on test scores due to <strong>omitted variable bias</strong>.</p>
+<p>Some of the positive association between small classes and test scores may actually reflect other factors, such as computer availability, English proficiency, and family income. Theses factors may be correlated with class size and also influence test scores. When they are excluded from the regression model, their effects may be incorrectly attributed to small class size.</p>
+<p>Let’s explore the correlation between small classes and the other factors. For each group (<span class="math inline">\(D=0\)</span> or <span class="math inline">\(D=1\)</span>), we plot the distribution of the confounding factors.</p>
+<div id="45f7cc6a" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;vscode&quot;,&quot;value&quot;:{&quot;languageId&quot;:&quot;r&quot;}}">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>p_1 <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(cas, <span class="fu">aes</span>(<span class="at">x =</span> D, computer)) <span class="sc">+</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">fill =</span> <span class="st">"lightblue"</span>) <span class="sc">+</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Small Class"</span>, <span class="at">y =</span> <span class="st">"Computer"</span>) <span class="sc">+</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>p_2 <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(cas, <span class="fu">aes</span>(<span class="at">x =</span> D, english)) <span class="sc">+</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">fill =</span> <span class="st">"lightblue"</span>) <span class="sc">+</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Small Class"</span>, <span class="at">y =</span> <span class="st">"English"</span>) <span class="sc">+</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>p_3 <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(cas, <span class="fu">aes</span>(<span class="at">x =</span> D, lunch)) <span class="sc">+</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">fill =</span> <span class="st">"lightblue"</span>) <span class="sc">+</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Small Class"</span>, <span class="at">y =</span> <span class="st">"Lunch"</span>) <span class="sc">+</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_grid</span>(p_1, p_2, p_3, <span class="at">nrow =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="051f765c" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;vscode&quot;,&quot;value&quot;:{&quot;languageId&quot;:&quot;r&quot;}}" data-execution_count="27">
+<div class="cell-output cell-output-display">
+<div style="text-align: center;"><img src="images/group_difference.png" style="width: 100%; height: auto;"></div><br>
+</div>
+</div>
+<p>From the box plots, we observe that small classes are associated with higher computer availability, lower student-teacher ratio, and higher family income. These factors also influence test scores. Therefore, it is important to control for these confounding factors when estimating the effect of small classes on test scores. Otherwise, we may risk attributing the effect of these confounding factors to small class size, leading to biased estimates of the true effect of small classes on test scores.</p>
+</section>
+<section id="anova-test" class="level2" data-number="13.5">
+<h2 data-number="13.5" class="anchored" data-anchor-id="anova-test"><span class="header-section-number">13.5</span> ANOVA test</h2>
+<section id="one-way-anova-test" class="level3" data-number="13.5.1">
+<h3 data-number="13.5.1" class="anchored" data-anchor-id="one-way-anova-test"><span class="header-section-number">13.5.1</span> One-way ANOVA test</h3>
+<p>The purpose of a one-way ANOVA (analysis of variance) test is to determine the existence of a statistically significant difference among the means of three or more populations. The test actually uses variances to help determine <span class="env-green"><strong>if the population means are equal or not</strong></span>.</p>
+<p>In what follows, we will use the one-way ANONA test to examine whether the average test scores differ across schools with different sizes of student-teacher ratios (STR).</p>
+<p>We first <strong>create a new categorical variable</strong> <code>str_cat</code> based on the variable <code>str</code> (student-teacher ratio):</p>
+<ul>
+<li>Small size class: STR &lt; 18</li>
+<li>Medium size class: 18 ≤ STR &lt; 21</li>
+<li>Large size class: STR ≥ 21</li>
+</ul>
+<p>Then, we run the one-way ANOVA test to see if the average test scores differ across schools with different sizes of student-teacher ratios (STR).</p>
+<p>Null and alternative hypotheses: <span class="math display">\[
+\begin{split}
+&amp;\text{$H_0$: The average test scores are the same across schools with different class sizes.} \\
+&amp;\text{$H_1$: At least one pair of average test scores are different.}
+\end{split}
+\]</span></p>
+<p>The one-way ANOVA test can be conducted using the following regression model: <span class="math display">\[
+TestScore = \beta_0 + \beta_1 D_1 + \beta_2 D_2 + u,
+\]</span> where <span class="math inline">\(D_1\)</span> and <span class="math inline">\(D_2\)</span> are dummy variables for the categorical variable <code>str_cat</code>. <span class="math display">\[
+D_1 =
+\begin{cases}
+    1 &amp; \text{if $STR&lt;18$} \\
+    0 &amp; \text{otherwise}
+\end{cases} \quad \text{and} \quad
+D_2 =
+\begin{cases}
+    1 &amp; \text{if $18 \leq STR &lt; 21$} \\
+    0 &amp; \text{otherwise}
+\end{cases}
+\]</span> Note that we don’t need to define a dummy variable for the third category (STR ≥ 21) because if both <span class="math inline">\(D_1\)</span> and <span class="math inline">\(D_2\)</span> are 0, then the observation must belong to the third category. This is known as the <span class="env-green"><strong>reference category</strong></span>.</p>
+<p>The null and alternative hypotheses can be formulated mathematically <span class="math display">\[
+\begin{split}
+  &amp;H_0: \beta_1 = \beta_2 = 0 \\
+  &amp;H_1: \text{At least one of $\beta_1$ and $\beta_2$ is not equal to 0}
+\end{split}
+\]</span></p>
+<p>Recall the interpretation of the coefficients in this regression model:</p>
+<ul>
+<li><span class="math inline">\(\beta_0\)</span>: the expected test score in districts with large class sizes (the <em>reference category</em>)</li>
+<li><span class="math inline">\(\beta_1\)</span>: the <em>difference</em> in expected test scores between districts with <em>small</em> class sizes and those with <em>large</em> class sizes</li>
+<li><span class="math inline">\(\beta_2\)</span>: the <em>difference</em> in expected test scores between districts with <em>medium</em> class sizes and those with <em>large</em> class sizes</li>
+</ul>
+<p>Therefore, under the null hypothesis, we expect that <span class="math inline">\(\beta_1 = \beta_2 = 0\)</span>, which means that the expected test scores are the same across all three categories of class sizes. On the other hand, if we reject the null hypothesis, it means that at least one of the coefficients is not equal to 0, which indicates that there is a statistically significant difference in expected test scores between at least one pair of class size categories.</p>
+<p>The null hypothesis can be tested using an <a href="./06_Multiple_Linear_Regression.html#f-test">F-test</a>, which tests for all coefficients being equal to zero, except for the intercept.</p>
+<div id="51be454c" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;vscode&quot;,&quot;value&quot;:{&quot;languageId&quot;:&quot;r&quot;}}" data-execution_count="28">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>cas <span class="ot">&lt;-</span> cas <span class="sc">%&gt;%</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>        <span class="at">str_cat =</span> <span class="fu">case_when</span>(</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>            STR <span class="sc">&lt;</span> <span class="dv">18</span> <span class="sc">~</span> <span class="st">"Small"</span>,</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>            STR <span class="sc">&gt;=</span> <span class="dv">18</span> <span class="sc">&amp;</span> STR <span class="sc">&lt;</span> <span class="dv">21</span> <span class="sc">~</span> <span class="st">"Medium"</span>,</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>            STR <span class="sc">&gt;=</span> <span class="dv">21</span> <span class="sc">~</span> <span class="st">"Large"</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>cas<span class="sc">$</span>str_cat <span class="sc">%&gt;%</span> <span class="fu">table</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<pre><code>.
+ Large Medium  Small 
+    92    253     75 </code></pre>
+</div>
+</div>
+<div id="072f2837" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;vscode&quot;,&quot;value&quot;:{&quot;languageId&quot;:&quot;r&quot;}}">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ANOVA test</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>anova_result <span class="ot">&lt;-</span> <span class="fu">aov</span>(TestScore <span class="sc">~</span> str_cat, <span class="at">data =</span> cas)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(anova_result)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<pre><code>             Df Sum Sq Mean Sq F value   Pr(&gt;F)    
+str_cat       2   9101    4551   13.27 2.59e-06 ***
+Residuals   417 143008     343                     
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1</code></pre>
+</div>
+</div>
+<p>Given the significance level <span class="math inline">\(\alpha = 0.05\)</span>, we reject the null hypothesis (p-value &lt; 0.05) and conclude that at least one pair of average test scores are different across schools with different sizes of student-teacher ratios (STR).</p>
+<div id="029d27d9" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;vscode&quot;,&quot;value&quot;:{&quot;languageId&quot;:&quot;r&quot;}}">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Box plot of TestScore by str_cat</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>p_anova <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(cas, <span class="fu">aes</span>(<span class="at">x =</span> str_cat, <span class="at">y =</span> TestScore)) <span class="sc">+</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_boxplot</span>(<span class="at">fill =</span> <span class="st">"lightblue"</span>) <span class="sc">+</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>        <span class="at">x =</span> <span class="st">"Student-Teacher Ratio Category"</span>,</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>        <span class="at">y =</span> <span class="st">"Test Score"</span>,</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">title =</span> <span class="st">"Box Plot of Test Scores by Student-Teacher Ratio Category"</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>p_anova</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="07_Lab-3_dummy-variable_files/figure-html/cell-18-output-1.png" width="420" height="420" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="two-way-anova-test" class="level3" data-number="13.5.2">
+<h3 data-number="13.5.2" class="anchored" data-anchor-id="two-way-anova-test"><span class="header-section-number">13.5.2</span> Two-way ANOVA test</h3>
+<p>The two-way ANOVA test is used to compare the fits of two regression models.</p>
+<ul>
+<li><p>Test for Improvement: It tests whether adding more predictors (variables) to a model significantly improves the model’s ability to explain the variability in the response variable.</p></li>
+<li><p>Model Selection: Helps in deciding between a simpler model with fewer variables and a more complex one with more variables.</p></li>
+</ul>
+<p>Coming back to our California school TestScore example, we can use the two-way ANOVA test to see if the multiple regression model with additional control variables (Model 2) significantly improves the model’s ability to explain the variability in TestScore compared to the simple regression model (Model 1).</p>
+<ul>
+<li>Model 1: <span class="math display">\[
+TestScore = \beta_0 + \beta_1 D + \varepsilon,
+\]</span></li>
+<li>Model 2: <span class="math display">\[TestScore = \beta_0 + \beta_1 D + \beta_2\, Computer + \beta_3\, English + \beta_4\, Lunch + \varepsilon .
+\]</span></li>
+</ul>
+<p>We can conduct a test by comparing the <span class="math inline">\(R^2\)</span> from the two models. <span class="math display">\[
+\begin{aligned}
+&amp;\text{H}_0: \beta_2 = \beta_3 = \beta_4 = 0 \\
+&amp;\text{H}_1: \text{At least one of }\beta_2, \beta_3, \text{ and } \beta_4 \text{ is not equal to } 0 ,
+\end{aligned}
+\]</span> which imposes three exclusion restrictions.</p>
+<div id="1c6ab3a5" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;vscode&quot;,&quot;value&quot;:{&quot;languageId&quot;:&quot;r&quot;}}">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>anova_result2 <span class="ot">&lt;-</span> <span class="fu">anova</span>(dummy_model_slr, dummy_model_mlr)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>anova_result2</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<table class="dataframe caption-top table table-sm table-striped small">
+<caption>A anova: 2 × 6</caption>
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th" scope="col">Res.Df</th>
+<th data-quarto-table-cell-role="th" scope="col">RSS</th>
+<th data-quarto-table-cell-role="th" scope="col">Df</th>
+<th data-quarto-table-cell-role="th" scope="col">Sum of Sq</th>
+<th data-quarto-table-cell-role="th" scope="col">F</th>
+<th data-quarto-table-cell-role="th" scope="col">Pr(&gt;F)</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th" scope="col">&lt;dbl&gt;</th>
+<th data-quarto-table-cell-role="th" scope="col">&lt;dbl&gt;</th>
+<th data-quarto-table-cell-role="th" scope="col">&lt;dbl&gt;</th>
+<th data-quarto-table-cell-role="th" scope="col">&lt;dbl&gt;</th>
+<th data-quarto-table-cell-role="th" scope="col">&lt;dbl&gt;</th>
+<th data-quarto-table-cell-role="th" scope="col">&lt;dbl&gt;</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th" scope="row">1</th>
+<td>418</td>
+<td>146815.42</td>
+<td>NA</td>
+<td>NA</td>
+<td>NA</td>
+<td>NA</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th" scope="row">2</th>
+<td>415</td>
+<td>34940.45</td>
+<td>3</td>
+<td>111875</td>
+<td>442.9261</td>
+<td>6.146085e-129</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The p-value is way less than 0.05, indicating that we reject the null hypothesis and conclude that adding the control variables (<code>computer</code>, <code>english</code>, and <code>lunch</code>) significantly improves the model’s ability to explain the variability in TestScore.</p>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/my1396\.github\.io\/FIN5005\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./06_Multiple_Linear_Regression.html" class="pagination-link" aria-label="Multiple Linear Regression">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Multiple Linear Regression</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./08_Interactions.html" class="pagination-link" aria-label="Interactions of Binary Variables">
+        <span class="nav-page-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Interactions of Binary Variables</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
